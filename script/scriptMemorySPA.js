@@ -35,5 +35,40 @@ formColumnas.addEventListener("submit", function(evento) {
 
 });
 
+inputFilas.addEventListener("change", function () {
+
+    let valorNuevo = inputFilas.value;
+
+    // comprobacion de numero 1-6 y evitar vacios
+    if (isNaN(valorNuevo) || valorNuevo === 0 || Number(valorNuevo) < 1 || Number(valorNuevo) > 6) {
+
+        alert("El número de filas debe ser un número entre 1 y 6");
+
+        inputFilas.value = nF;
+
+        return;
+
+    }
+
+    valorNuevo = Number(valorNuevo);
+
+    if (nC !== 0 && (valorNuevo * nC) % 2 !== 0) {
+
+        alert("Necesitamos parejas para jugar, " + valorNuevo + " filas y " + nC + " columnas no nos dan un número par de cartas");
+
+        inputFilas.value = nF;
+
+        return;
+
+    }
+
+    nF = valorNuevo;
+
+    if (nF !== 0 && nC !== "") {
+        // el futuro método crearElementosFormParejas();
+    }
+
+});
+
 
 
