@@ -65,10 +65,81 @@ inputFilas.addEventListener("change", function () {
     nF = valorNuevo;
 
     if (nF !== 0 && nC !== "") {
-        // el futuro método crearElementosFormParejas();
+        
+        crearElementosFormParejas();
     }
 
 });
 
+function crearElementosFormParejas() {
+    
+    let numeroParejas = (nF * nC) / 2;
 
+
+    while (parejas.length < numeroParejas) {
+
+        let numero = parejas.length + 1;
+
+        // para el label
+        const etiqueta = document.createElement("");
+        etiqueta.textContent = "Pareja Imagen " + numero;
+        etiqueta.id = "labelPareja" + numero;
+
+        // para el input
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "idPareja" + numero;
+        input.placeholder = "Qué imagen quiere para la pareja " + numero + "?";
+
+        // lanzador
+        input.addEventListener("change", buscarPalabra);
+
+        // añadir al formulario
+        formParejas.appendChild(etiqueta);
+        formParejas.appendChild(input);
+
+        // guardar el 'objeto' palabra blob y url local del blob
+        parejas.push({palabra: "", imgDescargada: null, urlImagenDescargada: null});
+
+    }
+
+    // eliminar parejas si corrige
+    while (parejas.length > numeroParejas) {
+
+        let numero = parejas.length;
+
+        let inputEliminar = document.getElementById("idPareja" + numero);
+
+        let labelEliminar = document.getElementById("labelPareja" + numero);
+
+        // encargarse de la imagen descargada si la hay
+
+        if (parejas[parejas.length - 1].imgDescargada !== null) {
+            
+            nImagenesDescargadas--;
+
+        }
+
+        // libera las referencias
+        parejas[parejas.length - 1].imgDescargada = null;
+
+        parejas[parejas.length - 1].urlImagenDescargada = null;
+
+
+        // elimina el html
+        inputEliminar.remove();
+
+        labelEliminar.remove();
+
+
+        // eliminar la última posición del array
+        parejas.pop();
+
+    }
+
+}
+
+function buscarPalabra() {
+    // uwu
+}
 
