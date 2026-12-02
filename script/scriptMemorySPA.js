@@ -40,7 +40,7 @@ inputFilas.addEventListener("change", function () {
     let valorNuevo = inputFilas.value;
 
     // comprobacion de numero 1-6 y evitar vacios
-    if (isNaN(valorNuevo) || valorNuevo === 0 || Number(valorNuevo) < 1 || Number(valorNuevo) > 6) {
+    if (isNaN(valorNuevo) || valorNuevo === "" || Number(valorNuevo) < 1 || Number(valorNuevo) > 6) {
 
         alert("El número de filas debe ser un número entre 1 y 6");
 
@@ -154,6 +154,14 @@ function crearElementosFormParejas() {
 
         let labelEliminar = document.getElementById("labelPareja" + numero);
 
+        // liberar el blob anterior antes de guardar el nuevo
+        if (parejas[parejas.length - 1].urlImagenDescargada !== null) {
+
+            URL.revokeObjectURL(
+                parejas[parejas.length - 1].urlImagenDescargada
+            );
+
+        }
         // encargarse de la imagen descargada si la hay
 
         if (parejas[parejas.length - 1].imgDescargada !== null) {
@@ -240,6 +248,14 @@ async function buscarPalabra() {
         parejas[indice].imgDescargada !== null;
 
 
+    // liberar el blob anterior antes de guardar el nuevo
+    if (parejas[indice].urlImagenDescargada !== null) {
+
+        URL.revokeObjectURL(
+            parejas[indice].urlImagenDescargada
+        );
+
+    }
     // Guardar datos
     parejas[indice].palabra = palabraNueva;
 
