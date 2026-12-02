@@ -139,7 +139,13 @@ function crearElementosFormParejas() {
 
 }
 
-function buscarPalabra() {
-    // uwu
+async function buscarPalabra() {
+    // this para tratar justo el evento que se acaba de lanzar
+    let inputActual = this;
+
+    // extrae el número de la pareja (el id)
+    let numeroPareja = Number(inputActual.id.replace("idPareja", ""));
+
+
 }
 
