@@ -356,7 +356,7 @@ btnInicio.addEventListener("click", function () {
     if (partidaEnCurso === true) {
 
         let reiniciar = confirm(
-            "Ya hay una partida en curso. ¿Quieres empezar una nueva?"
+            "Ya estás jugando. ¿Quieres empezar una nueva?"
         );
 
         if (reiniciar === false) {
@@ -364,6 +364,7 @@ btnInicio.addEventListener("click", function () {
         }
 
         limpiarGaleria();
+        liberarImagenesJuego();
     }
 
 
@@ -377,13 +378,11 @@ btnInicio.addEventListener("click", function () {
     // meter dos veces cada imagen para las parejas
     for (let i = 0; i < parejas.length; i++) {
 
-        imagenesJuego.push(
-            parejas[i].urlImagenDescargada
-        );
+        let urlJuego =
+             URL.createObjectURL(parejas[i].imgDescargada);
 
-        imagenesJuego.push(
-            parejas[i].urlImagenDescargada
-        );
+        imagenesJuego.push(urlJuego);
+        imagenesJuego.push(urlJuego);
 
     }
 
@@ -511,7 +510,7 @@ function juegoMemory() {
 
                     limpiarGaleria();
 
-                    imagenesJuego = [];
+                    liberarImagenesJuego();
 
                     partidaEnCurso = false;
 
@@ -547,5 +546,18 @@ function juegoMemory() {
         }, 1000);
 
     }
+
+}
+
+// funcion para limpiar de la memoria las imagenes duplicadas
+function liberarImagenesJuego() {
+
+    for (let i = 0; i < imagenesJuego.length; i++) {
+
+        URL.revokeObjectURL(imagenesJuego[i]);
+
+    }
+
+    imagenesJuego = [];
 
 }
