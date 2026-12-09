@@ -61,7 +61,6 @@
         /* Sección derecha (Galería con scroll vertical automático) */
         .galeria {
             display: grid;
-            grid-template-columns: repeat(3, 1fr); /* 3 columnas proporcionales */
             grid-auto-rows: 220px;                 /* Altura fija para cada fila nueva que se cree */
             gap: 10px;
             padding: 10px;

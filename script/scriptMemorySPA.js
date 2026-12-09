@@ -6,6 +6,8 @@ const inputFilas = document.querySelector("#numFilas");
 const formFilasColumnas = document.querySelector("#formFilasColumnas");
 const formParejas = document.querySelector("#formParejas");
 const galeria = document.querySelector(".galeria");
+const sonidoFallo = new Audio("../resources/audio/fallo.mp3");
+const sonidoAplausos = new Audio("../resources/audio/aplausos.mp3");
 
 // var globales
 
@@ -14,6 +16,11 @@ let nC = 0;
 let parejas = [];
 let nImagenesDescargadas = 0;
 let partidaEnCurso = false;
+let imagenesJuego = [];
+let cartasDescubiertas = 0;
+let primeraCartaJuego = null;
+let segundaCartaJuego = null;
+let parejasEncontradas = 0;
 
 // esconder el botón de iniciar
 document.addEventListener("DOMContentLoaded", function () {
@@ -333,3 +340,212 @@ async function apiBusqueda(palabra) {
 
 }
 
+function limpiarGaleria() {
+
+    let cartas = galeria.querySelectorAll("img");
+
+    cartas.forEach(function (carta) {
+        carta.remove();
+    });
+
+}
+
+btnInicio.addEventListener("click", function () {
+
+    // preguntamos si quiere reiniciar en caso de partida en curso
+    if (partidaEnCurso === true) {
+
+        let reiniciar = confirm(
+            "Ya hay una partida en curso. ¿Quieres empezar una nueva?"
+        );
+
+        if (reiniciar === false) {
+            return;
+        }
+
+        limpiarGaleria();
+    }
+
+
+    partidaEnCurso = true;
+
+
+    // Vacia el array de imágenes de la partida anterior
+    imagenesJuego = [];
+
+
+    // meter dos veces cada imagen para las parejas
+    for (let i = 0; i < parejas.length; i++) {
+
+        imagenesJuego.push(
+            parejas[i].urlImagenDescargada
+        );
+
+        imagenesJuego.push(
+            parejas[i].urlImagenDescargada
+        );
+
+    }
+
+
+    // algoritmo para mezclar el array de imágenes aleatoriamente
+    for (let i = imagenesJuego.length - 1; i > 0; i--) {
+
+        let posicionAleatoria =
+            Math.floor(Math.random() * (i + 1));
+
+        let auxiliar = imagenesJuego[i];
+
+        imagenesJuego[i] =
+            imagenesJuego[posicionAleatoria];
+
+        imagenesJuego[posicionAleatoria] =
+            auxiliar;
+
+    }
+
+
+    // Rreiniciamos las variables del juego
+    cartasDescubiertas = 0;
+    primeraCartaJuego = null;
+    segundaCartaJuego = null;
+    parejasEncontradas = 0;
+
+
+    // configura las columnas que eligió el player
+    galeria.style.gridTemplateColumns =
+        "repeat(" + nC + ", 1fr)";
+
+
+    // Creador de las cartas
+    for (let i = 0; i < imagenesJuego.length; i++) {
+
+        const carta = document.createElement("img");
+
+        // La primera imagen es la carta 'boca abajo'
+        carta.src = "../resources/img/reverse.png";
+
+        // guarda en la carta cuál es su imagen real
+        carta.dataset.imagen = imagenesJuego[i];
+
+        // Evento de click en la carta
+        carta.addEventListener("click", juegoMemory);
+
+        // añadir a la galería
+        galeria.appendChild(carta);
+
+    }
+
+});
+
+function juegoMemory() {
+
+    // ignora otros clicks mientras hay 2 cartas descubiertas
+    if (cartasDescubiertas === 2) {
+        return;
+    }
+
+
+    // corrige el error de pulsar 2 veces la misma carta
+    if (this === primeraCartaJuego) {
+        return;
+    }
+
+
+    // cambia la imagen de la carta pulsada
+    this.src = this.dataset.imagen;
+
+
+    // primera carta
+    if (cartasDescubiertas === 0) {
+
+        primeraCartaJuego = this;
+
+        cartasDescubiertas = 1;
+
+        return;
+    }
+
+
+    // segunda carta
+    segundaCartaJuego = this;
+
+    cartasDescubiertas = 2;
+
+
+    // comprobar si son parejas
+    if (
+        primeraCartaJuego.dataset.imagen ===
+        segundaCartaJuego.dataset.imagen
+    ) {
+
+        // guarda la referencia para luego poder devolver las variables a null
+        let carta1 = primeraCartaJuego;
+        let carta2 = segundaCartaJuego;
+
+
+        setTimeout(function () {
+
+            // oculta las dos cartas acertadas
+            carta1.style.visibility = "hidden";
+            carta2.style.visibility = "hidden";
+
+
+            parejasEncontradas++;
+
+
+            // prepara el siguiente intento
+            cartasDescubiertas = 0;
+            primeraCartaJuego = null;
+            segundaCartaJuego = null;
+
+
+            // comprobación de si se han encontrado todas las parejas
+            if (parejasEncontradas === parejas.length) {
+
+                sonidoAplausos.currentTime = 0;
+                sonidoAplausos.play();
+
+
+                setTimeout(function () {
+
+                    limpiarGaleria();
+
+                    imagenesJuego = [];
+
+                    partidaEnCurso = false;
+
+                }, 1000);
+
+            }
+
+        }, 500);
+
+
+    } else {
+
+        // si no son parejas reproduce el sonido y la gira
+
+        sonidoFallo.currentTime = 0;
+        sonidoFallo.play();
+
+
+        let carta1 = primeraCartaJuego;
+        let carta2 = segundaCartaJuego;
+
+
+        setTimeout(function () {
+
+            carta1.src = "../resources/img/reverse.png";
+            carta2.src = "../resources/img/reverse.png";
+
+
+            cartasDescubiertas = 0;
+            primeraCartaJuego = null;
+            segundaCartaJuego = null;
+
+        }, 1000);
+
+    }
+
+}
