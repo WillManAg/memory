@@ -1,40 +1,61 @@
-
-// los elementos del html
+// Variables del html
 const btnInicio = document.querySelector("#btnInicio");
 const inputColumnas = document.querySelector("#numColumnas");
 const inputFilas = document.querySelector("#numFilas");
 const formFilasColumnas = document.querySelector("#formFilasColumnas");
 const formParejas = document.querySelector("#formParejas");
 const galeria = document.querySelector(".galeria");
-const sonidoFallo = new Audio("../resources/audio/fallo.mp3");
-const sonidoAplausos = new Audio("../resources/audio/aplausos.mp3");
 
-// var globales
 
-let nF = 0;
-let nC = 0;
+// Variables principales
+let nF = "";
+let nC = "";
 let parejas = [];
 let nImagenesDescargadas = 0;
 let partidaEnCurso = false;
+
+
+// Variables para el juego
 let imagenesJuego = [];
 let cartasDescubiertas = 0;
 let primeraCartaJuego = null;
 let segundaCartaJuego = null;
 let parejasEncontradas = 0;
 
-// esconder el botón de iniciar
+
+// = EXTRA SONIDOS=
+
+const sonidoFallo =
+    new Audio("../resources/audio/fallo.mp3");
+
+const sonidoAplausos =
+    new Audio("../resources/audio/aplausos.mp3");
+
+
+
+// = PASO 2 / INICIALIZACIONES =
+
+
+
+// PASO 2.1
+// Ocultar el botón de jugar al cargar la página
+
 document.addEventListener("DOMContentLoaded", function () {
 
     btnInicio.style.visibility = "hidden";
 
 });
 
-// evitan que recarge la página al enviar los form con un enter que es exactamente lo que va a pulsar el 99% de los usuarios al rellenar
+
+// PASO 2.2
+// Evitar que los formularios recarguen la página cuando se da al enter
+
 formFilasColumnas.addEventListener("submit", function (evento) {
 
     evento.preventDefault();
 
 });
+
 
 formParejas.addEventListener("submit", function (evento) {
 
@@ -42,26 +63,49 @@ formParejas.addEventListener("submit", function (evento) {
 
 });
 
+
+// = PASO 3 / EVENTOS CHANGE DE FILAS Y COLUMNAS =
+// - FILAS -
+
 inputFilas.addEventListener("change", function () {
 
     let valorNuevo = inputFilas.value;
 
-    // comprobacion de numero 1-6 y evitar vacios
-    if (isNaN(valorNuevo) || valorNuevo === "" || Number(valorNuevo) < 1 || Number(valorNuevo) > 6) {
 
-        alert("El número de filas debe ser un número entre 1 y 6");
+    // Comprobacón de que el número esté entre 1 y 6
 
+    if (
+        isNaN(valorNuevo) ||
+        valorNuevo === "" ||
+        Number(valorNuevo) < 1 ||
+        Number(valorNuevo) > 6
+    ) {
+
+        alert(
+            "El número de filas debe estar entre 1 y 6"
+        );
+
+        // Guarda el último valor aceptado
         inputFilas.value = nF;
 
         return;
 
     }
+
 
     valorNuevo = Number(valorNuevo);
 
-    if (nC !== 0 && (valorNuevo * nC) % 2 !== 0) {
 
-        alert("Necesitamos parejas para jugar, " + valorNuevo + " filas y " + nC + " columnas no nos dan un número par de cartas");
+    // Cuando ya tenemos los 2 números, comprobamos que hay pares de cartas
+
+    if (
+        nC !== "" &&
+        (valorNuevo * nC) % 2 !== 0
+    ) {
+
+        alert(
+            "Todas las cartas deben tener pareja!! Filas x Columnas debe ser par"
+        );
 
         inputFilas.value = nF;
 
@@ -69,50 +113,70 @@ inputFilas.addEventListener("change", function () {
 
     }
 
+
+    // Guarda el último valor aceptado
+
     nF = valorNuevo;
 
-    if (nF !== 0 && nC !== 0) {
+    // Crea los inputs de las parejas
+
+    if (nF !== "" && nC !== "") {
 
         crearElementosFormParejas();
+
     }
 
 });
+
+
+// - COLUMNAS -
 
 inputColumnas.addEventListener("change", function () {
 
     let valorNuevo = inputColumnas.value;
 
-    if (isNaN(valorNuevo) || valorNuevo === "" ||
-        Number(valorNuevo) < 1 || Number(valorNuevo) > 6) {
 
-        alert("El número de columnas debe ser un número entre 1 y 6");
-
-        inputColumnas.value = nC;
-
-        return;
-    }
-
-    valorNuevo = Number(valorNuevo);
-
-
-    if (nF !== 0 && (nF * valorNuevo) % 2 !== 0) {
+    if (
+        isNaN(valorNuevo) ||
+        valorNuevo === "" ||
+        Number(valorNuevo) < 1 ||
+        Number(valorNuevo) > 6
+    ) {
 
         alert(
-            "Necesitamos parejas para jugar, " +
-            nF + " filas y " +
-            valorNuevo + " columnas no nos dan un número par de cartas"
+            "El número de columnas debe estar entre 1 y 6"
         );
 
         inputColumnas.value = nC;
 
         return;
+
+    }
+
+
+    valorNuevo = Number(valorNuevo);
+
+
+    if (
+        nF !== "" &&
+        (nF * valorNuevo) % 2 !== 0
+    ) {
+
+        alert(
+            "Todas las cartas deben tener pareja!! Filas x Columnas debe ser par"
+        );
+
+        inputColumnas.value = nC;
+
+        return;
+
     }
 
 
     nC = valorNuevo;
 
 
-    if (nF !== 0 && nC !== 0) {
+    if (nF !== "" && nC !== "") {
 
         crearElementosFormParejas();
 
@@ -120,81 +184,131 @@ inputColumnas.addEventListener("change", function () {
 
 });
 
+// = PASO 4 / CREAR ELEMENTOS DEL FORMULARIO DE PAREJAS =
+
 function crearElementosFormParejas() {
 
     let numeroParejas = (nF * nC) / 2;
 
+    // Añade los inputs que hagan falta
 
     while (parejas.length < numeroParejas) {
 
         let numero = parejas.length + 1;
 
-        // para el label
-        const etiqueta = document.createElement("label");
-        etiqueta.textContent = "Pareja Imagen " + numero;
-        etiqueta.id = "labelPareja" + numero;
+        // Crea el label
 
-        // para el input
-        const input = document.createElement("input");
+        const etiqueta =
+            document.createElement("label");
+
+        etiqueta.textContent =
+            "Pareja Imagen " + numero;
+
+        etiqueta.id =
+            "labelPareja" + numero;
+
+
+        // Crea el input
+
+        const input =
+            document.createElement("input");
+
         input.type = "text";
-        input.id = "idPareja" + numero;
-        input.placeholder = "Qué imagen quiere para la pareja " + numero + "?";
 
-        // lanzador
-        input.addEventListener("change", buscarPalabra);
+        input.id =
+            "idPareja" + numero;
 
-        // añadir al formulario
+        input.placeholder =
+            "Imagen para la pareja " + numero;
+
+
+        // Cada input ejecuta buscarPalabra cuando cambia
+
+        input.addEventListener(
+            "change",
+            buscarPalabra
+        );
+
+
+        // Añade los elementos al formulario
+
         formParejas.appendChild(etiqueta);
+
         formParejas.appendChild(input);
 
-        // guardar el 'objeto' palabra blob y url local del blob
-        parejas.push({ palabra: "", imgDescargada: null, urlImagenDescargada: null });
+
+        // Crear la posición que le toca en el array parejas[]
+
+        parejas.push({
+
+            palabra: "",
+
+            imgDescargada: null,
+
+            urlImagenDescargada: null
+
+        });
 
     }
 
-    // eliminar parejas si corrige
+    // Elimina los inputs si sobran al modificar
+
     while (parejas.length > numeroParejas) {
 
         let numero = parejas.length;
 
-        let inputEliminar = document.getElementById("idPareja" + numero);
 
-        let labelEliminar = document.getElementById("labelPareja" + numero);
-
-        // liberar el blob anterior antes de guardar el nuevo
-        if (parejas[parejas.length - 1].urlImagenDescargada !== null) {
-
-            URL.revokeObjectURL(
-                parejas[parejas.length - 1].urlImagenDescargada
+        let inputEliminar =
+            document.getElementById(
+                "idPareja" + numero
             );
 
-        }
-        // encargarse de la imagen descargada si la hay
+        let labelEliminar =
+            document.getElementById(
+                "labelPareja" + numero
+            );
 
-        if (parejas[parejas.length - 1].imgDescargada !== null) {
+
+        // Reduce el contador si esta pareja ya tiene la imagen descargada para evitar que JUGAR se quede visibleee
+
+        if (
+            parejas[parejas.length - 1]
+                .imgDescargada !== null
+        ) {
 
             nImagenesDescargadas--;
 
         }
 
-        // libera las referencias
-        parejas[parejas.length - 1].imgDescargada = null;
 
-        parejas[parejas.length - 1].urlImagenDescargada = null;
+        // Pone a null el blob y la URL
+
+        parejas[parejas.length - 1]
+            .imgDescargada = null;
+
+        parejas[parejas.length - 1]
+            .urlImagenDescargada = null;
 
 
-        // elimina el html
+        // Elimina elementos del DOM
+
         inputEliminar.remove();
 
         labelEliminar.remove();
 
 
-        // eliminar la última posición del array
+        // Eliminar última posición del array
+
         parejas.pop();
 
     }
 
-    if (nImagenesDescargadas === parejas.length && parejas.length > 0) {
+    // Si al cambiar filas/columnas ya no están todas las imágenes preparadas, ocultamos JUGAR
+
+    if (
+        nImagenesDescargadas === parejas.length &&
+        parejas.length > 0
+    ) {
 
         btnInicio.style.visibility = "visible";
 
@@ -206,82 +320,98 @@ function crearElementosFormParejas() {
 
 }
 
+// = PASO 5 / BUSCAR PALABRA =
+
 async function buscarPalabra() {
 
-    // input que acaba de lanzar el change
+
+    // this es el último change que se activó
+
     let inputActual = this;
 
-
-    // idPareja3 -> 3
     let numeroPareja =
-        Number(inputActual.id.replace("idPareja", ""));
+        Number(
+            inputActual.id.replace(
+                "idPareja",
+                ""
+            )
+        );
 
 
-    // pareja 3 corresponde a parejas[2] porque empieza en 0
+    // Como los arrays empiezan por 0, se resta 1 al número para que se iguale al indice en parejas[]
+
     let indice = numeroPareja - 1;
 
+    // Palabra introducida
 
-    let palabraNueva = inputActual.value.trim();
-
-    let palabraAnterior = parejas[indice].palabra;
-
-
-    if (palabraNueva === "") {
-
-        alert("Debes introducir una palabra");
-
-        inputActual.value = palabraAnterior;
-
-        return;
-    }
+    let palabraNueva =
+        inputActual.value;
 
 
-    // pedir imagen a ARASAAC
-    let imagenBlob = await apiBusqueda(palabraNueva);
+    // Se almacena la palabra anterior para recuperarla si falla la api
 
+    let palabraAnterior =
+        parejas[indice].palabra;
+
+
+    // Llamada a la API
+
+    let imagenBlob =
+        await apiBusqueda(palabraNueva);
+
+
+    // Si la API no encuentra imagen
 
     if (imagenBlob === null) {
 
-        alert("No se encontró ninguna imagen para: " + palabraNueva);
-
-        inputActual.value = palabraAnterior;
-
-        return;
-    }
-
-
-    // Comprueba si esta posición ya tenía imagen
-    let yaTeniaImagen =
-        parejas[indice].imgDescargada !== null;
-
-
-    // liberar el blob anterior antes de guardar el nuevo
-    if (parejas[indice].urlImagenDescargada !== null) {
-
-        URL.revokeObjectURL(
-            parejas[indice].urlImagenDescargada
+        alert(
+            "No se encontró imagen para: " +
+            palabraNueva
         );
 
-    }
-    // Guardar datos
-    parejas[indice].palabra = palabraNueva;
 
-    parejas[indice].imgDescargada = imagenBlob;
+        // recupera la que estaba
+
+        inputActual.value =
+            palabraAnterior;
+
+
+        return;
+
+    }
+
+
+
+    // = EXTRA FIX =
+    // Si this ya tenía una imagen, no se debe incrementar otra vez nImagenesDescargadas
+    // El error era que al cambiar "gato" por "perro" contaba como dos imágenes aunque siga siendo una sola pareja.
+
+    let yaTeniaImagen = parejas[indice].imgDescargada !== null;
+
+    // Guardamos los datos en parejas[]
+
+    parejas[indice].palabra =
+        palabraNueva;
+
+    parejas[indice].imgDescargada =
+        imagenBlob;
 
     parejas[indice].urlImagenDescargada =
         URL.createObjectURL(imagenBlob);
 
+    // = EXTRA FIX =
 
-    // Solo cuenta si era una pareja nueva
     if (yaTeniaImagen === false) {
 
         nImagenesDescargadas++;
 
     }
 
+    // Cuando todas las imágenes estén descargadas mostramos JUGAR
 
-    // Si todas tienen imagen se puede empezar
-    if (nImagenesDescargadas === parejas.length) {
+    if (
+        nImagenesDescargadas === parejas.length
+    ) {
 
         btnInicio.style.visibility = "visible";
 
@@ -289,11 +419,17 @@ async function buscarPalabra() {
 
 }
 
+// = PASO 6 / API ARASAAC =
+
 async function apiBusqueda(palabra) {
 
-    // busca la palabra enviada
+    // Busca el pictograma pedido con la api
+
     let resultado = await fetch(
-        "https://api.arasaac.org/api/pictograms/es/search/" + palabra
+
+        "https://api.arasaac.org/api/pictograms/es/search/" +
+        palabra
+
     );
 
 
@@ -303,10 +439,13 @@ async function apiBusqueda(palabra) {
 
     }
 
+    // Convierte el resultado en JSON
 
-    // convierte la respuesta a JSON
-    let datos = await resultado.json();
+    let datos =
+        await resultado.json();
 
+
+    // Control de si no existen resultados
 
     if (datos.length === 0) {
 
@@ -314,14 +453,24 @@ async function apiBusqueda(palabra) {
 
     }
 
-    let idImagen = datos[0]._id;
+
+    // Guardamos el primer resultado devuelto por ARASAAC
+
+    let idImagen =
+        datos[0]._id;
+
+
+    // URL de la imagen
 
     let urlImagen =
-        "https://api.arasaac.org/api/pictograms/" + idImagen;
+        "https://api.arasaac.org/api/pictograms/" +
+        idImagen;
 
 
-    // descarga la imagen
-    let respuestaImagen = await fetch(urlImagen);
+    // Descarga imagen
+
+    let respuestaImagen =
+        await fetch(urlImagen);
 
 
     if (!respuestaImagen.ok) {
@@ -330,132 +479,191 @@ async function apiBusqueda(palabra) {
 
     }
 
+    // Convierte la imagen a Blob
 
-    // convierte la imagen descargada a Blob
-    let imagenBlob = await respuestaImagen.blob();
+    let imagenBlob =
+        await respuestaImagen.blob();
 
 
-    // devuelve el Blob a buscarPalabra()
+    // devuelve el Blob o null
+
     return imagenBlob;
 
 }
 
-function limpiarGaleria() {
-
-    let cartas = galeria.querySelectorAll("img");
-
-    cartas.forEach(function (carta) {
-        carta.remove();
-    });
-
-}
+// =PASO 7 / EVENTO CLICK DE JUGAR =
 
 btnInicio.addEventListener("click", function () {
 
-    // preguntamos si quiere reiniciar en caso de partida en curso
+    // Control de si hay partida en curso o no
+
     if (partidaEnCurso === true) {
 
+
         let reiniciar = confirm(
-            "Ya estás jugando. ¿Quieres empezar una nueva?"
+
+            "Ya ha comenzado la partida. " +
+            "¿Quieres iniciar otra?"
+
         );
 
+
+        // Puede pulsar cancelar para continuar con la partida actual
+
         if (reiniciar === false) {
+
             return;
+
         }
 
-        limpiarGaleria();
-        liberarImagenesJuego();
+
+        // Si decide iniciar otra elimina las cartas actuales
+
+        let cartas =
+            galeria.querySelectorAll("img");
+
+
+        cartas.forEach(function (carta) {
+
+            carta.remove();
+
+        });
+
+
+        // Vacia el array de imágenes
+
+        imagenesJuego = [];
+
     }
 
+    // Empezar la partida
 
     partidaEnCurso = true;
 
 
-    // Vacia el array de imágenes de la partida anterior
     imagenesJuego = [];
 
 
-    // meter dos veces cada imagen para las parejas
-    for (let i = 0; i < parejas.length; i++) {
+    // Duplica la URL para tener parejas
 
-        let urlJuego =
-             URL.createObjectURL(parejas[i].imgDescargada);
+    for ( let i = 0; i < parejas.length; i++) {
 
-        imagenesJuego.push(urlJuego);
-        imagenesJuego.push(urlJuego);
+        imagenesJuego.push(
+            parejas[i].urlImagenDescargada
+        );
+
+        imagenesJuego.push(
+            parejas[i].urlImagenDescargada
+        );
 
     }
 
+    // Mezcla el array para que las parejas sean aleatorias siempre
 
-    // algoritmo para mezclar el array de imágenes aleatoriamente
-    for (let i = imagenesJuego.length - 1; i > 0; i--) {
+    for (let i = imagenesJuego.length - 1;i > 0;i--) {
 
         let posicionAleatoria =
-            Math.floor(Math.random() * (i + 1));
+            Math.floor(
+                Math.random() * (i + 1)
+            );
 
-        let auxiliar = imagenesJuego[i];
+
+        let auxiliar =
+            imagenesJuego[i];
+
 
         imagenesJuego[i] =
             imagenesJuego[posicionAleatoria];
+
 
         imagenesJuego[posicionAleatoria] =
             auxiliar;
 
     }
 
+    // INICIALIZAR VARIABLES DEL JUEGO
 
-    // Rreiniciamos las variables del juego
     cartasDescubiertas = 0;
+
     primeraCartaJuego = null;
+
     segundaCartaJuego = null;
+
     parejasEncontradas = 0;
 
+    // Adaptación del grid del css para que se coloquen bien las cartas
 
-    // configura las columnas que eligió el player
     galeria.style.gridTemplateColumns =
         "repeat(" + nC + ", 1fr)";
 
+    // Crea las cartas
 
-    // Creador de las cartas
-    for (let i = 0; i < imagenesJuego.length; i++) {
+    for ( let i = 0; i < imagenesJuego.length; i++) {
 
-        const carta = document.createElement("img");
+        const carta =
+            document.createElement("img");
 
-        // La primera imagen es la carta 'boca abajo'
-        carta.src = "../resources/img/reverse.png";
 
-        // guarda en la carta cuál es su imagen real
-        carta.dataset.imagen = imagenesJuego[i];
+        // Carta boca abajo
 
-        // Evento de click en la carta
-        carta.addEventListener("click", juegoMemory);
+        carta.src =
+            "../resources/img/reverse.png";
 
-        // añadir a la galería
+
+        // almacena la URL de la imagen real en un dataset para poder compararlas después
+
+        carta.dataset.imagen =
+            imagenesJuego[i];
+
+
+        // Eventode hacer clic en la carta
+
+        carta.addEventListener(
+            "click",
+            juegoMemory
+        );
+
+
+        // mostrar la carta en la galería
+
         galeria.appendChild(carta);
 
     }
 
 });
 
+// = PASO 7 / FUNCIÓN juegoMemory() =
+
+
 function juegoMemory() {
 
-    // ignora otros clicks mientras hay 2 cartas descubiertas
+
+    // Mientras dos cartas descubiertas se ignoran los clics
+
     if (cartasDescubiertas === 2) {
+
         return;
+
     }
 
 
-    // corrige el error de pulsar 2 veces la misma carta
+
+    // = EXTRA =
+    // Evitar que una misma carta se compare consigo misma si se da clic de nuevo en la misma
+
     if (this === primeraCartaJuego) {
+
         return;
+
     }
 
+    // Muestra la imagen (la gira)
 
-    // cambia la imagen de la carta pulsada
-    this.src = this.dataset.imagen;
+    this.src =
+        this.dataset.imagen;
 
+    // Primera carta descubierta
 
-    // primera carta
     if (cartasDescubiertas === 0) {
 
         primeraCartaJuego = this;
@@ -463,101 +671,152 @@ function juegoMemory() {
         cartasDescubiertas = 1;
 
         return;
+
     }
 
+    // Segunda carta descubierta
 
-    // segunda carta
+
     segundaCartaJuego = this;
 
     cartasDescubiertas = 2;
 
+    // La comprobación de si son iguales
 
-    // comprobar si son parejas
     if (
         primeraCartaJuego.dataset.imagen ===
         segundaCartaJuego.dataset.imagen
     ) {
 
-        // guarda la referencia para luego poder devolver las variables a null
-        let carta1 = primeraCartaJuego;
-        let carta2 = segundaCartaJuego;
 
+        let carta1 =
+            primeraCartaJuego;
+
+        let carta2 =
+            segundaCartaJuego;
+
+
+
+        // = EXTRA =
+        // Como la segunda carta se gira muy rápido, esta función retarda un poco el ocultarlas para que de tiempo a verla
 
         setTimeout(function () {
 
-            // oculta las dos cartas acertadas
-            carta1.style.visibility = "hidden";
-            carta2.style.visibility = "hidden";
+            carta1.style.visibility =
+                "hidden";
+
+            carta2.style.visibility =
+                "hidden";
 
 
             parejasEncontradas++;
 
 
-            // prepara el siguiente intento
             cartasDescubiertas = 0;
+
             primeraCartaJuego = null;
+
             segundaCartaJuego = null;
 
 
-            // comprobación de si se han encontrado todas las parejas
-            if (parejasEncontradas === parejas.length) {
+
+            // = EXTRA FIX =
+            // Como el formulario sigue activo durante la partida, aquí uso el length de ESTA partida no el el length actual de parejas[]
+
+            if (
+                parejasEncontradas ===
+                imagenesJuego.length / 2
+            ) {
+
+
+                // = EXTRA =
+                // Sonido de la victoooria
 
                 sonidoAplausos.currentTime = 0;
+
                 sonidoAplausos.play();
 
+                // Elimina cartas creadas al acabar
 
-                setTimeout(function () {
+                let cartas =
+                    galeria.querySelectorAll("img");
 
-                    limpiarGaleria();
 
-                    liberarImagenesJuego();
+                cartas.forEach(function (carta) {
 
-                    partidaEnCurso = false;
+                    carta.remove();
 
-                }, 1000);
+                });
+
+
+                // Vacia array de imágenes
+
+                imagenesJuego = [];
+
+
+                partidaEnCurso = false;
+
+
+
+                // = EXTRA =
+                // Mensaje final y posibilidad de jugar otra partida
+
+                let jugarOtra = confirm(
+                    "¡GANAAAAASTE! QUIERES JUGAR OTRA?"
+                );
+
+
+                if (jugarOtra === true) {
+
+                    btnInicio.click();
+
+                }
 
             }
 
-        }, 500);
 
+        }, 500);
 
     } else {
 
-        // si no son parejas reproduce el sonido y la gira
+
+        // = EXTRA =
+        // Sonido de fallo
 
         sonidoFallo.currentTime = 0;
+
         sonidoFallo.play();
 
+        let carta1 =
+            primeraCartaJuego;
 
-        let carta1 = primeraCartaJuego;
-        let carta2 = segundaCartaJuego;
+        let carta2 =
+            segundaCartaJuego;
 
+
+
+        // = EXTRA =
+        // Deja las cartas visibles antes de taparlas por un segundo
 
         setTimeout(function () {
 
-            carta1.src = "../resources/img/reverse.png";
-            carta2.src = "../resources/img/reverse.png";
+
+            carta1.src =
+                "../resources/img/reverse.png";
+
+            carta2.src =
+                "../resources/img/reverse.png";
 
 
             cartasDescubiertas = 0;
+
             primeraCartaJuego = null;
+
             segundaCartaJuego = null;
+
 
         }, 1000);
 
     }
-
-}
-
-// funcion para limpiar de la memoria las imagenes duplicadas
-function liberarImagenesJuego() {
-
-    for (let i = 0; i < imagenesJuego.length; i++) {
-
-        URL.revokeObjectURL(imagenesJuego[i]);
-
-    }
-
-    imagenesJuego = [];
 
 }
