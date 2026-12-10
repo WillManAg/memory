@@ -698,7 +698,7 @@ function juegoMemory() {
 
 
         // = EXTRA =
-        // Como la segunda carta se gira muy rápido, esta función retarda un poco el ocultarlas para que de tiempo a verla
+        // Cuando aciertas, esta función retarda un poco el ocultarlas para que de tiempo a verla
 
         setTimeout(function () {
 
@@ -796,7 +796,7 @@ function juegoMemory() {
 
 
         // = EXTRA =
-        // Deja las cartas visibles antes de taparlas por un segundo
+        // Si fallas tambien te deja verlas por 1 segundo
 
         setTimeout(function () {
 
